@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>szorty</title>
+</head>
+<body>
+
+
+<h1>Shorten URLs without a hassle</h1>
+<form id="shortenForm">
+  <input type="url" id="urlInput" name="originalUrl" size="100">
+  <input type="submit" value="shorten">
+</form>
+
+<div id="result"></div> <script>
+  document.getElementById('shortenForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const urlValue = document.getElementById('urlInput').value;
+    const resultDiv = document.getElementById('result');
+
+    try {
+      const response = await fetch('/api/shorten', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ originalUrl: urlValue })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        resultDiv.innerHTML = `Success! Your link: <a href="/s/${data.id}">localhost:8080/s/${data.id}</a>`;
+      } else {
+        resultDiv.innerText = "Error: " + (data.error || "Something went wrong");
+      }
+    } catch (err) {
+      resultDiv.innerText = "Server is offline.";
+    }
+  });
+</script>
+
+</body>
+</html>
